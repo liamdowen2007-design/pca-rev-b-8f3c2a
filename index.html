@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portable Chain Assist V2 - 3D model (Rev B concept)</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  body { background: #1d222b; color: #e9ecf1; display: flex; flex-direction: column; overflow: hidden; }
+  header { padding: 14px 20px 10px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; border-bottom: 1px solid #2d3543; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .02em; }
+  header .sub { color: #9aa6b8; font-size: 13px; }
+  #stage { position: relative; flex: 1 1 auto; min-height: 0; }
+  model-viewer { width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 35%, #39424f 0%, #232a35 55%, #1a1f27 100%); --poster-color: transparent; --progress-bar-color: #7fb4ff; }
+  .bar { position: absolute; left: 16px; bottom: 16px; right: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .bar button { background: rgba(18,22,29,.82); color: #e9ecf1; border: 1px solid #3a4658; border-radius: 8px; padding: 9px 14px; font-size: 14px; cursor: pointer; }
+  .bar button:hover { border-color: #7fb4ff; }
+  .bar button.on { background: #2f6fd0; border-color: #7fb4ff; color: #fff; }
+  .hint { margin-left: auto; color: #a9b4c4; font-size: 12.5px; background: rgba(18,22,29,.6); padding: 7px 10px; border-radius: 8px; }
+  footer { padding: 9px 20px 11px; font-size: 12px; line-height: 1.45; color: #9aa6b8; border-top: 1px solid #2d3543; }
+  footer b { color: #f0b48a; font-weight: 600; }
+  #msg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: #e9ecf1; }
+  @media (max-width: 640px) { header h1 { font-size: 17px; } .hint { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Portable Chain Assist V2 &middot; interactive 3D model</h1>
+  <span class="sub">Rev B concept &middot; 52 parts &middot; CAD export, not a photo</span>
+</header>
+
+<div id="stage">
+  <model-viewer id="mv" src="https://files.catbox.moe/cgiy59.glb" camera-controls touch-action="pan-y" interaction-prompt="auto"
+                shadow-intensity="0.55" shadow-softness="0.8" exposure="1.05" tone-mapping="neutral"
+                environment-image="neutral" camera-orbit="-32deg 72deg auto" camera-target="auto"
+                field-of-view="30deg" min-field-of-view="12deg" max-field-of-view="55deg"
+                interpolation-decay="120" alt="Portable Chain Assist V2 drive unit, battery pack and dock: 3D CAD model"></model-viewer>
+  <div class="bar">
+    <button id="b-kit" class="on" onclick="setMode('kit', this)">Kit only</button>
+    <button id="b-bike" onclick="setMode('bike', this)">On bike</button>
+    <button id="b-exp" onclick="setMode('exploded', this)">Exploded</button>
+    <button onclick="resetView()">Reset view</button>
+    <span class="hint">Drag to turn &middot; scroll or pinch to zoom &middot; right-drag or two fingers to pan</span>
+  </div>
+  <div id="msg">The 3D viewer could not load. Check the internet connection and reload this page.</div>
+</div>
+
+<footer>
+  Desk estimates on a project bike model. Nothing is built, weighed, bench-tested, FEA-checked or road-tested.
+  <b>Confidential concept &mdash; do not share or post publicly.</b> An attorney FTO (freedom to operate) and novelty check must come before any public showing.
+</footer>
+
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"
+        onerror="document.getElementById('msg').style.display='flex'"></script>
+<script>
+  // GLB models are hosted on files.catbox.moe (CORS enabled) so the page stays light; local copies: cad/out/web/*.glb
+  var files = {
+    kit: 'https://files.catbox.moe/cgiy59.glb',
+    bike: 'https://files.catbox.moe/5hns6p.glb',
+    exploded: 'https://files.catbox.moe/0vef91.glb'
+  };
+  function setMode(name, btn) {
+    var mv = document.getElementById('mv');
+    if (mv.getAttribute('src') === files[name]) return;
+    mv.setAttribute('src', files[name]);
+    document.querySelectorAll('.bar button[id]').forEach(function (b) { b.classList.remove('on'); });
+    if (btn && btn.id) btn.classList.add('on');
+  }
+  function resetView() {
+    var mv = document.getElementById('mv');
+    mv.cameraTarget = 'auto';
+    mv.cameraOrbit = '-32deg 72deg auto';
+    mv.fieldOfView = '30deg';
+    mv.jumpCameraToGoal();
+  }
+</script>
+</body>
+</html>
