@@ -1,0 +1,45 @@
+name: Vendor 3D models and viewer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-models
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download models and viewer
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 4 -o kit.glb "https://files.catbox.moe/cgiy59.glb"
+          curl -fsSL --retry 4 -o bike.glb "https://files.catbox.moe/5hns6p.glb"
+          curl -fsSL --retry 4 -o exploded.glb "https://files.catbox.moe/0vef91.glb"
+          curl -fsSL --retry 4 -o model-viewer.min.js "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"
+          ls -l kit.glb bike.glb exploded.glb model-viewer.min.js
+      - name: Check the models are GLB files
+        run: |
+          set -euo pipefail
+          for f in kit.glb bike.glb exploded.glb; do
+            head -c 4 "$f" | grep -q "glTF" || { echo "$f is not a GLB file"; exit 1; }
+          done
+      - name: Commit if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kit.glb bike.glb exploded.glb model-viewer.min.js
+          if git diff --cached --quiet; then
+            echo "No change"
+          else
+            git commit -m "Vendor GLB models and model-viewer [skip ci]"
+            git push
+          fi
