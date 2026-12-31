@@ -20,9 +20,9 @@ jobs:
       - name: Download models and viewer
         run: |
           set -euo pipefail
-          curl -fsSL --retry 4 -o kit.glb "https://files.catbox.moe/7ao0pm.glb"
-          curl -fsSL --retry 4 -o bike.glb "https://files.catbox.moe/075nxp.glb"
-          curl -fsSL --retry 4 -o exploded.glb "https://files.catbox.moe/a6t3nd.glb"
+          curl -fsSL --retry 4 -o kit.glb "https://files.catbox.moe/r5z3lj.glb"
+          curl -fsSL --retry 4 -o bike.glb "https://files.catbox.moe/2iyskx.glb"
+          curl -fsSL --retry 4 -o exploded.glb "https://files.catbox.moe/8f3hl8.glb"
           curl -fsSL --retry 4 -o model-viewer.min.js "https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"
           ls -l kit.glb bike.glb exploded.glb model-viewer.min.js
       - name: Check the models are GLB files
