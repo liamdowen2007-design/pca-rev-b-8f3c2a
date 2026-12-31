@@ -22,7 +22,9 @@
   .hint { margin-left: auto; color: #a9b4c4; font-size: 12.5px; background: rgba(18,22,29,.6); padding: 7px 10px; border-radius: 8px; }
   footer { padding: 9px 20px 11px; font-size: 12px; line-height: 1.45; color: #9aa6b8; border-top: 1px solid #2d3543; }
   footer b { color: #f0b48a; font-weight: 600; }
-  #msg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: #e9ecf1; }
+  #msg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 30px; color: #e9ecf1; background: rgba(20,24,31,.86); }
+  #msg .box { max-width: 460px; line-height: 1.5; }
+  #msg .detail { color: #9aa6b8; font-size: 13px; margin-top: 8px; }
   @media (max-width: 640px) { header h1 { font-size: 17px; } .hint { display: none; } }
 </style>
 </head>
@@ -33,7 +35,7 @@
 </header>
 
 <div id="stage">
-  <model-viewer id="mv" src="https://files.catbox.moe/cgiy59.glb" camera-controls touch-action="pan-y" interaction-prompt="auto"
+  <model-viewer id="mv" src="kit.glb" camera-controls touch-action="pan-y" interaction-prompt="auto"
                 shadow-intensity="0.55" shadow-softness="0.8" exposure="1.05" tone-mapping="neutral"
                 environment-image="neutral" camera-orbit="-32deg 72deg auto" camera-target="auto"
                 field-of-view="30deg" min-field-of-view="12deg" max-field-of-view="55deg"
@@ -45,7 +47,7 @@
     <button onclick="resetView()">Reset view</button>
     <span class="hint">Drag to turn &middot; scroll or pinch to zoom &middot; right-drag or two fingers to pan</span>
   </div>
-  <div id="msg">The 3D viewer could not load. Check the internet connection and reload this page.</div>
+  <div id="msg"><div class="box"><b>The 3D model did not load.</b><div class="detail" id="msgdetail"></div></div></div>
 </div>
 
 <footer>
@@ -53,15 +55,13 @@
   <b>Confidential concept &mdash; do not share or post publicly.</b> An attorney FTO (freedom to operate) and novelty check must come before any public showing.
 </footer>
 
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"
-        onerror="document.getElementById('msg').style.display='flex'"></script>
 <script>
-  // GLB models are hosted on files.catbox.moe (CORS enabled) so the page stays light; local copies: cad/out/web/*.glb
-  var files = {
-    kit: 'https://files.catbox.moe/cgiy59.glb',
-    bike: 'https://files.catbox.moe/5hns6p.glb',
-    exploded: 'https://files.catbox.moe/0vef91.glb'
-  };
+  // Models and the viewer script are served from this same site (GitHub Pages). No outside hosts.
+  var files = { kit: 'kit.glb', bike: 'bike.glb', exploded: 'exploded.glb' };
+  function fail(text) {
+    document.getElementById('msgdetail').textContent = text || '';
+    document.getElementById('msg').style.display = 'flex';
+  }
   function setMode(name, btn) {
     var mv = document.getElementById('mv');
     if (mv.getAttribute('src') === files[name]) return;
@@ -76,6 +76,19 @@
     mv.fieldOfView = '30deg';
     mv.jumpCameraToGoal();
   }
+  var mvEl = document.getElementById('mv');
+  mvEl.addEventListener('error', function (ev) {
+    var src = mvEl.getAttribute('src');
+    fail('The model file "' + src + '" did not load. Check the internet connection, then reload this page.');
+  });
+  mvEl.addEventListener('load', function () { document.getElementById('msg').style.display = 'none'; });
+  window.addEventListener('error', function (ev) {
+    if (ev && ev.target && ev.target.tagName === 'SCRIPT') fail('The viewer script did not load. Reload this page.');
+  }, true);
+  setTimeout(function () {
+    if (!customElements.get('model-viewer')) fail('The viewer script did not load. Reload this page.');
+  }, 10000);
 </script>
+<script type="module" src="./model-viewer.min.js"></script>
 </body>
 </html>
